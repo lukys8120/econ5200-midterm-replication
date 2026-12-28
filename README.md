@@ -1,17 +1,25 @@
-# Replicating Card (1995), "Using Geographic Variation in College Proximity to Estimate the Return to Schooling"
+# Replicating Card (1995) on the return to schooling
 
-ECON 5200 midterm project: a replication study, with robustness checks the original did not run.
+How much does an extra year of school raise wages? Card (1995) answered this by comparing men who grew up near a four-year college with men who did not. I rebuilt the result and tested it.
 
-## The paper and its headline claim
+**Answer:** I matched the headline estimate, 0.1315 against the published 0.132. It holds up to some checks, but one casts doubt on a key assumption.
 
-- **Paper:** Card, D. (1995). "Using Geographic Variation in College Proximity to Estimate the Return to Schooling." In L. N. Christofides, E. K. Grant and R. Swidinsky (eds.), *Aspects of Labour Market Behaviour: Essays in Honour of John Vanderkamp*, pp. 201–222. Toronto: University of Toronto Press.
-- **Identification strategy:** instrumental variables. Growing up near a four-year college in 1966 (`nearc4`) instruments years of schooling (`educ`), with log hourly wage in 1976 (`lwage`) as the outcome.
-- **Headline claim:** the 2SLS return to a year of schooling is **0.132** (SE 0.055), Table 3, Panel A, column 5, against an OLS estimate of 0.075 (Table 2, column 2).
-- **My replication:** **0.1315** (SE 0.0550), a gap of **−0.38%**, as `python reproduce.py` prints it. The full theirs-vs-mine table, with seven estimates, is `output/headline_table.csv`.
+Midterm project, ECON 5200, Northeastern University, Fall 2026. The full report is in [`report/`](report/).
 
-## Reproduce the headline table
+## What I found
 
-Python 3.11 or newer (tested on 3.14.10). From the repository root:
+| Check | Result |
+|---|---|
+| Is college proximity a strong enough predictor of schooling? | Moderately. F = 13.3, above the old rule of 10 but well below the stricter 104.7 |
+| Does the result survive a method built for weak predictors? | Yes. The 95% interval is 0.025 to 0.284, which excludes zero |
+| Does it hold with family background added? | Unclear. The estimate falls to 0.083 on a smaller sample, and the interval includes zero |
+| Is proximity unrelated to ability? | Not fully. It does not predict IQ (p = 0.22), but it does predict a second test score, KWW (p = 0.019) |
+
+The last check is a warning sign, not proof. Some men were already in college when the score was measured.
+
+## Run it
+
+Python 3.11 or newer:
 
 ```bash
 python -m venv .venv
@@ -20,37 +28,24 @@ pip install -r requirements.txt
 python reproduce.py
 ```
 
-`python reproduce.py` is the one command. It downloads the data into `data/` if it is not already there, runs `notebooks/01_positioning_and_replication.ipynb` and then `notebooks/02_robustness.ipynb` top to bottom in a fresh kernel, and prints the headline table from `output/headline_table.csv`. Executed copies of the notebooks, with their outputs, go to `output/executed/`.
+`reproduce.py` downloads the data, runs both notebooks and prints the headline table. It takes about 10 seconds once the packages are installed.
 
-- **Expected runtime:** about 10 seconds once the packages are installed (measured on a MacBook, both notebooks included). The first run adds a few seconds to download the 0.5 MB data file.
-
-## Data: source and licence
-
-- **Source:** `card.dta` from Scott Cunningham's *Causal Inference: The Mixtape* repository, https://raw.githubusercontent.com/scunning1975/mixtape/master/card.dta. The underlying data are the National Longitudinal Survey of Young Men (NLSYM), 1966 and 1976 waves, as assembled by Card. 3,010 men after dropping missing values.
-- **Included or downloaded:** downloaded, not committed. `download_data.py` fetches the file on the first run, and `.gitignore` excludes `data/*.dta`. The mixtape repository permits copies under an MIT-style licence, but downloading keeps the repository small and makes the source of the data explicit.
-- **Note:** the file contains three derived columns (`u_lwage`, `lwage_hat`, `u_educ`) that are not Card's variables. The notebooks do not use them.
-
-## Repository map
+## Files
 
 | Path | What it is |
 |---|---|
-| `reproduce.py` | The one command: runs the notebooks in name order and prints the headline table |
-| `download_data.py` | Data URLs. `MY_PAPER = "card"`, and `python download_data.py` fetches `card.dta` into `data/` |
-| `notebooks/01_positioning_and_replication.ipynb` | Sections 1 and 2: positioning notes, the replication of Card's Tables 2 and 3, the theirs-vs-mine table, the discrepancy log. **No AI.** |
-| `notebooks/02_robustness.ipynb` | Section 3: four robustness exercises (instrument strength, Anderson–Rubin intervals, alternative specifications, an exclusion-restriction placebo). AI used, logged in `ai-appendix.md` |
-| `output/headline_table.csv` | The theirs-vs-mine table, written by notebook 01 |
-| `output/replication_table.csv` | The full replication table with standard errors, written by notebook 01 |
-| `output/` | Every table and figure the report uses, written by the notebooks |
-| `report/` | The report PDF |
-| `ai-appendix.md` | P.R.I.M.E. entries and full transcripts for Sections 3 to 6, and the no-AI statement for Sections 1 and 2 |
-| `AUDIT.md` | How to run the peer audit filed on a classmate's repository |
-| `requirements.txt` | Pinned package versions |
+| `notebooks/01_positioning_and_replication.ipynb` | The replication. No AI used |
+| `notebooks/02_robustness.ipynb` | The four added checks |
+| `output/` | Tables and figures, including `headline_table.csv` |
+| `report/` | The report as a PDF |
+| `ai-appendix.md` | Where and how AI was used, with transcripts |
+| `AUDIT.md` | Course instructions for the peer audit |
+
+## Data and paper
+
+- **Data:** `card.dta` from Scott Cunningham's [Causal Inference: The Mixtape](https://github.com/scunning1975/mixtape), 3,010 men from the National Longitudinal Survey of Young Men. It is downloaded, not stored here.
+- **Paper:** Card, D. (1995). "Using Geographic Variation in College Proximity to Estimate the Return to Schooling." In Christofides, Grant and Swidinsky (eds.), *Aspects of Labour Market Behaviour*, pp. 201–222. University of Toronto Press.
 
 ## Use of AI
 
-Sections 1 and 2 were completed without AI.
-
-AI (Claude) was used as a documented co-pilot in:
-
-- **Section 3**, the four robustness exercises in `notebooks/02_robustness.ipynb`: adapting the course starter's functions, building the exercise code, and explaining the econometrics. The "What it implies" paragraphs are my own. P.R.I.M.E. entries and the full transcript are in [`ai-appendix.md`](ai-appendix.md).
-- **Section 6**, the repository: help setting up git, fixing the notebook kernel, and drafting this README. This is disclosed as a short entry in [`ai-appendix.md`](ai-appendix.md).
+The positioning and replication sections were done without AI. AI (Claude) helped with code and explanations for the added checks, and with setting up the repository. The interpretations of the checks are my own. Details are in [`ai-appendix.md`](ai-appendix.md).
